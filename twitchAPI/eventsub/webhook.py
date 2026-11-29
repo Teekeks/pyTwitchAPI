@@ -311,26 +311,20 @@ class EventSubWebhook(EventSubBase):
         return AuthType.APP
 
     async def _verify_signature(self, request: 'web.Request') -> bool:
-        expected = request.headers['Twitch-Eventsub-Message-Signature']
-        hmac_message = request.headers['Twitch-Eventsub-Message-Id'] + \
-            request.headers['Twitch-Eventsub-Message-Timestamp'] + await request.text()
+        try:
+            expected = request.headers['Twitch-Eventsub-Message-Signature']
+            hmac_message = request.headers['Twitch-Eventsub-Message-Id'] + request.headers['Twitch-Eventsub-Message-Timestamp'] + await request.text()
+        except KeyError:
+            return False
         sig = 'sha256=' + hmac.new(bytes(self.secret, 'utf-8'),
                                    msg=bytes(hmac_message, 'utf-8'),
                                    digestmod=hashlib.sha256).hexdigest().lower()
-        return sig == expected
+        return hmac.compare_digest(sig, expected)
 
     # noinspection PyUnusedLocal
     @staticmethod
     async def __handle_default(request: 'web.Request') -> 'web.Response':
         return web.Response(text="pyTwitchAPI EventSub")
-
-    async def __handle_challenge(self, request: 'web.Request', data: dict) -> 'web.Response':
-        self.logger.debug(f'received challenge for subscription {data.get("subscription", {}).get("id")}')
-        if not await self._verify_signature(request):
-            self.logger.warning('message signature is not matching! Discarding message')
-            return web.Response(status=403)
-        await self._activate_callback(data.get('subscription', {}).get('id'))
-        return web.Response(text=data.get('challenge'))
 
     async def _handle_revokation(self, data) -> None:
         sub_id: str = data.get('subscription', {}).get('id')
@@ -343,21 +337,23 @@ class EventSubWebhook(EventSubBase):
             self._run_callback(self.revokation_handler(data))
 
     async def __handle_callback(self, request: 'web.Request')-> 'web.Response':
+        if not await self._verify_signature(request):
+            self.logger.warning('message signature is not matching! Discarding message')
+            return web.Response(status=403)
         try:
             data: dict = await request.json()
         except JSONDecodeError:
             self.logger.error('got request with malformed body! Discarding message')
             return web.Response(status=400)
         if data.get('challenge') is not None:
-            return await self.__handle_challenge(request, data)
+            self.logger.debug(f'received challenge for subscription {data.get("subscription", {}).get("id")}')
+            await self._activate_callback(data.get('subscription', {}).get('id'))
+            return web.Response(text=data.get('challenge'))
         sub_id = data.get('subscription', {}).get('id')
         callback = self._callbacks.get(sub_id)
         if callback is None:
             self.logger.error(f'received event for unknown subscription with ID {sub_id}')
         else:
-            if not await self._verify_signature(request):
-                self.logger.warning('message signature is not matching! Discarding message')
-                return web.Response(status=403)
             msg_type = request.headers['Twitch-Eventsub-Message-Type']
             if msg_type.lower() == 'revocation':
                 await self._handle_revokation(data)
