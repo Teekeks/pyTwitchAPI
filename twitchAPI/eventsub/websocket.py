@@ -94,7 +94,7 @@ from collections import deque
 from twitchAPI.eventsub.base import EventSubBase
 
 
-__all__ = ['EventSubWebsocket']
+__all__ = ['EventSubWebsocket', 'Session', 'Reconnect']
 
 from twitchAPI.twitch import Twitch
 from twitchAPI.helper import TWITCH_EVENT_SUB_WEBSOCKET_URL, done_task_callback
