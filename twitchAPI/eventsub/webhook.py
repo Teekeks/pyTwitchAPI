@@ -114,7 +114,7 @@ from aiohttp import web, ClientSession
 
 from twitchAPI.eventsub.base import EventSubBase
 from ..twitch import Twitch
-from ..helper import done_task_callback
+from ..helper import done_task_callback, remove_none_values
 from ..type import TwitchBackendException, EventSubSubscriptionConflict, EventSubSubscriptionError, EventSubSubscriptionTimeout, \
     TwitchAuthorizationException, AuthType
 
@@ -132,7 +132,8 @@ class EventSubWebhook(EventSubBase):
                  subscription_url: Optional[str] = None,
                  callback_loop: Optional[asyncio.AbstractEventLoop] = None,
                  revocation_handler: Optional[Callable[[dict], Awaitable[None]]] = None,
-                 message_deduplication_history_length: int = 50) -> None:
+                 message_deduplication_history_length: int = 50,
+                 max_payload_size: Optional[int] = None) -> None:
         """
         :param callback_url: The full URL of the webhook.
         :param port: the port on which this webhook should run
@@ -145,6 +146,8 @@ class EventSubWebhook(EventSubBase):
             Defaults to the one used by EventSub Webhook.
         :param revocation_handler: Optional handler for when subscriptions get revoked. |default| :code:`None`
         :param message_deduplication_history_length: The amount of messages being considered for the duplicate message deduplication. |default| :code:`50`
+        :param max_payload_size: The maximum size in bytes that incoming payloads may have. Setting this might help with combating DOS attacks,
+            setting it too low might result in valid payloads not being processed. |default| :code:`None`
         """
         super().__init__(twitch, 'twitchAPI.eventsub.webhook')
         self.callback_url: str = callback_url
@@ -172,6 +175,7 @@ class EventSubWebhook(EventSubBase):
         self._startup_complete = False
         self.unsubscribe_on_stop: bool = True
         """Unsubscribe all currently active Webhooks on calling :const:`~twitchAPI.eventsub.EventSub.stop()` |default| :code:`True`"""
+        self.__max_payload_size: Union[int, None] = max_payload_size
 
         self._closing = False
         self.__ssl_context: Optional[SSLContext] = ssl_context
@@ -189,7 +193,7 @@ class EventSubWebhook(EventSubBase):
         return True
 
     def __build_runner(self) -> 'web.AppRunner':
-        hook_app = web.Application()
+        hook_app = web.Application(**remove_none_values({'client_max_size': self.__max_payload_size}))
         hook_app.add_routes([web.post('/callback', self.__handle_callback),
                              web.get('/', self.__handle_default)])
         return web.AppRunner(hook_app)
