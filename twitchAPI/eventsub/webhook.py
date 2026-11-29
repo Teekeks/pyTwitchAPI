@@ -113,9 +113,9 @@ from collections import deque
 from aiohttp import web, ClientSession
 
 from twitchAPI.eventsub.base import EventSubBase
-from ..twitch import Twitch
-from ..helper import done_task_callback, remove_none_values
-from ..type import TwitchBackendException, EventSubSubscriptionConflict, EventSubSubscriptionError, EventSubSubscriptionTimeout, \
+from twitchAPI.twitch import Twitch
+from twitchAPI.helper import done_task_callback, remove_none_values
+from twitchAPI.type import TwitchBackendException, EventSubSubscriptionConflict, EventSubSubscriptionError, EventSubSubscriptionTimeout, \
     TwitchAuthorizationException, AuthType
 
 __all__ = ['EventSubWebhook']

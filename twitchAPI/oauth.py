@@ -68,16 +68,14 @@ Code example
 Class Documentation
 -------------------
 """
+from twitchAPI.twitch import Twitch
+from twitchAPI.helper import build_url, build_scope, get_uuid, TWITCH_AUTH_BASE_URL, fields_to_enum
+from twitchAPI.type import AuthScope, InvalidRefreshTokenException, UnauthorizedException, TwitchAPIException
 import datetime
 import json
 import os.path
 from pathlib import PurePath
-
 import aiohttp
-
-from .twitch import Twitch
-from .helper import build_url, build_scope, get_uuid, TWITCH_AUTH_BASE_URL, fields_to_enum
-from .type import AuthScope, InvalidRefreshTokenException, UnauthorizedException, TwitchAPIException
 import webbrowser
 from aiohttp import web
 import asyncio

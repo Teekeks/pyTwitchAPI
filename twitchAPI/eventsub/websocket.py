@@ -91,14 +91,14 @@ import aiohttp
 from aiohttp import ClientSession, WSMessage, ClientWebSocketResponse
 from collections import deque
 
-from .base import EventSubBase
+from twitchAPI.eventsub.base import EventSubBase
 
 
 __all__ = ['EventSubWebsocket']
 
 from twitchAPI.twitch import Twitch
-from ..helper import TWITCH_EVENT_SUB_WEBSOCKET_URL, done_task_callback
-from ..type import AuthType, UnauthorizedException, TwitchBackendException, EventSubSubscriptionConflict, EventSubSubscriptionError, \
+from twitchAPI.helper import TWITCH_EVENT_SUB_WEBSOCKET_URL, done_task_callback
+from twitchAPI.type import AuthType, UnauthorizedException, TwitchBackendException, EventSubSubscriptionConflict, EventSubSubscriptionError, \
     TwitchAuthorizationException
 
 
