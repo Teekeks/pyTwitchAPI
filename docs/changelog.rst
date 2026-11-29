@@ -7,9 +7,47 @@ Changelog
 Latest Version
 **************
 
-.. dropdown:: Version 4.5.0
+.. dropdown:: Version 4.6.0
     :color: info
     :open:
+
+    .. important:: This version includes a bunch of security related fixes, it is highly advised to update asap.
+
+    **Twitch**
+
+    - Added the following new endpoints:
+
+      - "Get Clips Download" :const:`~twitchAPI.twitch.Twitch.get_clips_download()`
+
+    **EventSub**
+
+    - Improved message handling for EventSub WebHook, reducing impact of attempted DOS attacks with invalid message headers and massive payloads.
+    - Fixed duplicate messages not getting discarded for Websocket (thanks https://github.com/jonnybergdahl )
+    - Fixed EventSub callbacks not getting scheduled thread-safely (thanks https://github.com/jonnybergdahl )
+    - :const:`~twitchAPI.eventsub.websocket.EventSubWebsocket.stop()` is now non-blocking (thanks https://github.com/jonnybergdahl )
+    - All Hypetrain topics now use V2 (thanks https://github.com/chillymosh )
+
+    **Chat**
+
+    - :const:`~twitchAPI.chat.Chat.leave_room()` is now bound by timeout, matching :const:`~twitchAPI.chat.Chat.join_room()` (thanks https://github.com/janovak )
+
+    **OAuth**
+
+    - Added the following new Auth Scopes:
+
+      - :const:`~twitchAPI.type.AuthScope.CHANNEL_MANAGE_CLIPS`
+      - :const:`~twitchAPI.type.AuthScope.EDITOR_MANAGE_CLIPS`
+
+    **Other**
+
+    - Fixed some missing type information (thanks https://github.com/cmdremily )
+
+**************
+Older Versions
+**************
+
+.. dropdown:: Version 4.5.0
+    :color: info
 
     .. important:: This version drops PubSub from the library
 
@@ -39,10 +77,6 @@ Latest Version
 
     - Improved type hints all over the library
     - Fixed AttributeError in :const:`TwitchObject.__repr__()` for unset attributes
-
-**************
-Older Versions
-**************
 
 .. dropdown:: Version 4.4.0
     :color: info
