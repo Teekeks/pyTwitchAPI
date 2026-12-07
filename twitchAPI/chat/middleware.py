@@ -236,7 +236,7 @@ class SharedChatOnlyCurrent(BaseCommandMiddleware):
     """Restricts commands to only current chat room in Shared Chat streams"""
 
     async def can_execute(self, command: 'ChatCommand') -> bool:
-        if command.source_room_id != command.room.room_id:
+        if command.source_room_id is not None and command.source_room_id != command.room.room_id:
             return False
         return True
 
