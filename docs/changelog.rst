@@ -7,9 +7,15 @@ Changelog
 Latest Version
 **************
 
+.. dropdown:: Version 4.6.1
+   :open:
+
+   **Chat**
+
+   - :const:`~twitchAPI.chat.middleware.SharedChatOnlyCurrent` is no longer blocking commands outside of shared chat (thanks https://github.com/TejasLamba2006 )
+
 .. dropdown:: Version 4.6.0
     :color: info
-    :open:
 
     .. important:: This version includes a bunch of security related fixes, it is highly advised to update asap.
 
