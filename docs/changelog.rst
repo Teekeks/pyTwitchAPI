@@ -27,6 +27,8 @@ Latest Version
      - :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_subscription_end()`
      - :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_chat_notification()`
 
+   - Added field :const:`id` to response of topic :const:`~twitchAPI.eventsub.base.EventSubBase.listen_stream_offline()` (thanks https://github.com/Raghavtechie )
+
 
    **Chat**
 
