@@ -300,6 +300,7 @@ class BroadcasterSubscription(TwitchObject):
     gifter_login: str
     gifter_name: str
     is_gift: bool
+    is_free_trial: bool
     tier: str
     plan_name: str
     user_id: str
@@ -318,6 +319,7 @@ class UserSubscription(TwitchObject):
     broadcaster_name: str
     broadcaster_login: str
     is_gift: bool
+    is_free_trial: bool
     tier: str
 
 

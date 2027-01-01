@@ -186,6 +186,8 @@ class ChannelSubscribeData(TwitchObject):
     """The tier of the subscription. Valid values are 1000, 2000, and 3000"""
     is_gift: bool
     """Whether the subscription is a gift"""
+    is_free_trial: bool
+    """Whether the subscription starts as a free trial"""
 
 
 class ChannelSubscriptionEndData(TwitchObject):
@@ -205,6 +207,8 @@ class ChannelSubscriptionEndData(TwitchObject):
     """The tier of the subscription that ended. Valid values are 1000, 2000, and 3000"""
     is_gift: bool
     """Whether the subscription was a gift"""
+    is_free_trial: bool
+    """Whether the subscription was a free trial that the user never paid for"""
 
 
 class ChannelSubscriptionGiftData(TwitchObject):
@@ -1190,6 +1194,8 @@ class SubNoticeMetadata(TwitchObject):
     """Indicates if the subscription was obtained through Amazon Prime."""
     duration_months: int
     """The number of months the subscription is for."""
+    is_free_trial: bool
+    """Whether the notice is for the start of a free trial."""
 
 
 class ResubNoticeMetadata(TwitchObject):
@@ -1218,6 +1224,8 @@ class ResubNoticeMetadata(TwitchObject):
     """Optional. The user name of the subscription gifter. None if anonymous."""
     gifter_user_login: Optional[str]
     """Optional. The user login of the subscription gifter. None if anonymous."""
+    is_free_trial: bool
+    """Whether the notice is for the start of a free trial."""
 
 
 class SubGiftNoticeMetadata(TwitchObject):
