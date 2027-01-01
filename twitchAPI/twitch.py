@@ -209,14 +209,15 @@ from twitchAPI.helper import (
 from logging import getLogger, Logger
 from twitchAPI.object.base import TwitchObject
 from twitchAPI.object.api import (
-    TwitchUser, ExtensionAnalytic, GameAnalytics, CreatorGoal, BitsLeaderboard, ExtensionTransaction, ChatSettings, CreatedClip, Clip, 
+    TwitchUser, ExtensionAnalytic, GameAnalytics, CreatorGoal, BitsLeaderboard, ExtensionTransaction, ChatSettings, CreatedClip, Clip,
     Game, AutoModStatus, BannedUser, BanUserResponse, BlockedTerm, Moderator, CreateStreamMarkerResponse, Stream, GetStreamMarkerResponse,
     BroadcasterSubscriptions, UserSubscription, ChannelTeam, UserExtension, UserActiveExtensions, Video, ChannelInformation, SearchChannelResult,
     SearchCategoryResult, StartCommercialResult, GetCheermotesResponse, HypeTrainEvent, DropsEntitlement, CustomReward,
     CustomRewardRedemption, ChannelEditor, BlockListEntry, Poll, Prediction, RaidStartResult, ChatBadge, GetChannelEmotesResponse,
     GetEmotesResponse, GetEventSubSubscriptionResult, ChannelStreamSchedule, ChannelVIP, UserChatColor, GetChattersResponse, ShieldModeStatus,
-    CharityCampaign, CharityCampaignDonation, AutoModSettings, ChannelFollowersResult, FollowedChannelsResult, ContentClassificationLabel, 
-    AdSchedule, AdSnoozeResponse, SendMessageResponse, ChannelModerator, UserEmotesResponse, WarnResponse, SharedChatSession, ClipDownload)
+    CharityCampaign, CharityCampaignDonation, AutoModSettings, ChannelFollowersResult, FollowedChannelsResult, ContentClassificationLabel,
+    AdSchedule, AdSnoozeResponse, SendMessageResponse, ChannelModerator, UserEmotesResponse, WarnResponse, SharedChatSession, ClipDownload,
+    CustomPowerUp)
 from twitchAPI.type import (
     AnalyticsReportType, AuthScope, TimePeriod, SortMethod, VideoType, AuthType, CustomRewardRedemptionStatus, SortOrder,
     BlockSourceContext, BlockReason, EntitlementFulfillmentStatus, PollStatus, PredictionStatus, AutoModAction,
@@ -4251,3 +4252,40 @@ class Twitch:
         return await self._build_result('GET', 'clips/downloads', param, AuthType.EITHER,
                                         [[AuthScope.CHANNEL_MANAGE_CLIPS, AuthScope.EDITOR_MANAGE_CLIPS]], List[ClipDownload],
                                         split_lists=True)
+
+    async def get_custom_power_up(self,
+                                  broadcaster_id: str,
+                                  ids: Optional[List[str]] = None,
+                                  only_manageable_rewards: Optional[bool] = None) -> List[CustomPowerUp]:
+        """Gets a list of Custom Power-ups that the specified broadcaster created.
+
+        .. note: A channel may offer a maximum of 50 Custom Power-ups, which includes both enabled and disabled Power-ups.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.BITS_READ` or :const:`~twitchAPI.type.AuthScope.CHANNEL_MANAGE_POWER_UPS`\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/bits#get-custom-power-up
+
+        :param broadcaster_id: The ID of the broadcaster whose Custom Power-ups you want to get. If you use a user access token, this ID must match the user ID in the token.
+        :param ids: A list of IDs to filter the Power-ups by. Up to 50 allowed.
+        :param only_manageable_rewards: A Boolean value that determines whether the response contains only the Custom Power-ups that the app may manage.
+                Set to true to get only the Custom Power-ups that the app may manage. The default is false.
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.MissingScopeException: if the user authentication is missing the required scope
+        :raises ~twitchAPI.type.UnauthorizedException: if user authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.TwitchAPIException: if a Query Parameter is missing or invalid
+        :raises ValueError: if ids has more than 50 entries
+        """
+        if isinstance(ids, list) and len(ids) > 50:
+            raise ValueError('ids has to be less than 50 entries long')
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'id': ids,
+            'only_manageable_rewards': only_manageable_rewards
+        }
+        return await self._build_result('GET',
+                                        'bits/custom_power_ups',
+                                        param,
+                                        AuthType.EITHER,
+                                        [[AuthScope.BITS_READ], [AuthScope.CHANNEL_MANAGE_POWER_UPS]],
+                                        List[CustomPowerUp])

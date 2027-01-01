@@ -26,7 +26,8 @@ __all__ = ['TwitchUser', 'TwitchUserFollow', 'TwitchUserFollowResult', 'DateRang
            'StreamVacation', 'ChannelStreamSchedule', 'ChannelVIP', 'UserChatColor', 'Chatter', 'GetChattersResponse', 'ShieldModeStatus',
            'CharityAmount', 'CharityCampaign', 'CharityCampaignDonation', 'AutoModSettings', 'ChannelFollower', 'ChannelFollowersResult',
            'FollowedChannel', 'FollowedChannelsResult', 'ContentClassificationLabel', 'AdSchedule', 'AdSnoozeResponse', 'SendMessageResponse',
-           'ChannelModerator', 'UserEmotesResponse', 'WarnResponse', 'SharedChatParticipant', 'SharedChatSession', 'ClipDownload']
+           'ChannelModerator', 'UserEmotesResponse', 'WarnResponse', 'SharedChatParticipant', 'SharedChatSession', 'ClipDownload',
+           'ImageUrls', 'CustomPowerUp', 'SendMessageDropReason']
 
 
 class TwitchUser(TwitchObject):
@@ -895,3 +896,55 @@ class ClipDownload(TwitchObject):
     """The landscape URL to download the clip. This field is None if the URL is not available."""
     portrait_download_url: Optional[str]
     """The portrait URL to download the clip. This field is None if the URL is not available."""
+
+class ImageUrls(TwitchObject):
+    url_1x: str
+    """The URL to a small version of the image."""
+    url_2x: str
+    """The URL to a medium version of the image."""
+    url_4x: str
+    """The URL to a large version of the image."""
+
+class CustomPowerUp(TwitchObject):
+    broadcaster_id: str
+    """The ID that uniquely identifies the broadcaster."""
+    broadcaster_login: str
+    """The broadcaster's login name."""
+    broadcaster_name: str
+    """The broadcaster's display name."""
+    id: str
+    """The ID that uniquely identifies this Custom Power-up."""
+    title: str
+    """The title of the Custom Power-up."""
+    prompt: str
+    """The prompt shown to the viewer when they redeem the Custom Power-up if user input is required (see the is_user_input_required field)."""
+    bits: int
+    """The amount of Bits for the Custom Power-up."""
+    image: Optional[ImageUrls]
+    """A set of custom images for the Custom Power-up. This field is None if the broadcaster didn't upload images."""
+    default_image: ImageUrls
+    """A set of default images for the Custom Power-up."""
+    background_color: str
+    """The background color to use for the Custom Power-up. The color is in Hex format (for example, #00E5CB)."""
+    is_enabled: bool
+    """A Boolean value that determines whether the Custom Power-up is enabled. Is true if enabled; otherwise, false. 
+    Disabled Custom Power-ups are not shown to the viewer."""
+    is_user_input_required: bool
+    """A Boolean value that determines whether the user must enter information when redeeming the Custom Power-up. Is true if the user is prompted."""
+    max_per_stream_setting: MaxPerStreamSetting
+    """The settings used to determine whether to apply a maximum to the number of redemptions allowed per live stream."""
+    max_per_user_per_stream_setting: MaxPerUserPerStreamSetting
+    """The settings used to determine whether to apply a maximum to the number of redemptions allowed per user per live stream."""
+    global_cooldown_setting: GlobalCooldownSetting
+    """The settings used to determine whether to apply a cooldown period between redemptions and the length of the cooldown."""
+    is_paused: bool
+    """A Boolean value that determines whether the Custom Power-up is currently paused. 
+    Is true if the Custom Power-up is paused. Viewers can't redeem paused Custom Power-ups."""
+    is_in_stock: bool
+    """A Boolean value that determines whether the Custom Power-up is currently in stock. 
+    Is true if the Custom Power-up is in stock. Viewers can't redeem out of stock Custom Power-ups."""
+    redemptions_redeemed_current_stream: Optional[int]
+    """The number of redemptions redeemed during the current live stream. 
+    The number counts against the max_per_stream_setting limit. This field is None if the broadcaster's stream isn't live or max_per_stream_setting isn't enabled."""
+    cooldown_expires_at: Optional[datetime]
+    """The timestamp of when the cooldown period expires. Is None if the Custom Power-up isn't in a cooldown state. See the global_cooldown_setting field."""

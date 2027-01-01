@@ -13,6 +13,10 @@ Latest Version
 
    **Twitch**
 
+   - Added the following new endpoints:
+
+     - "Get Custom Power-Up" :const:`~twitchAPI.twitch.Twitch.get_custom_power_up()`
+
    - Added field :const:`is_free_trial` to response of the following endpoints (thanks https://github.com/Raghavtechie ):
 
      - :const:`~twitchAPI.twitch.Twitch.get_broadcaster_subscriptions()`
