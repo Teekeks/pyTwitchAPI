@@ -7,8 +7,44 @@ Changelog
 Latest Version
 **************
 
-.. dropdown:: Version 4.6.1
+.. dropdown:: Version 4.7.0-a
+   :color: info
    :open:
+
+   **Twitch**
+
+   - Added field :const:`is_free_trial` to response of the following endpoints (thanks https://github.com/Raghavtechie ):
+
+     - :const:`~twitchAPI.twitch.Twitch.get_broadcaster_subscriptions()`
+     - :const:`~twitchAPI.twitch.Twitch.check_user_subscription()`
+
+
+   **EventSub**
+
+   - Added field :const:`is_free_trial` to response of the following topics (thanks https://github.com/Raghavtechie ):
+
+     - :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_subscribe()`
+     - :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_subscription_end()`
+     - :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_chat_notification()`
+
+
+   **Chat**
+
+
+   **OAuth**
+
+   - Added the following new Auth Scopes:
+
+     - :const:`~twitchAPI.type.AuthScope.CHANNEL_MANAGE_POWER_UPS`
+
+   **Other**
+
+
+**************
+Older Versions
+**************
+
+.. dropdown:: Version 4.6.1
 
    **Chat**
 
@@ -47,10 +83,6 @@ Latest Version
     **Other**
 
     - Fixed some missing type information (thanks https://github.com/cmdremily )
-
-**************
-Older Versions
-**************
 
 .. dropdown:: Version 4.5.0
     :color: info
