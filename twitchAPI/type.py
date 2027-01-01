@@ -258,6 +258,14 @@ class AuthScope(Enum):
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_poll_progress()` |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_poll_end()` |br|
     """
+    CHANNEL_MANAGE_POWER_UPS = 'channel:manage:power_ups'
+    """Manage Custom Power-ups on a channel.
+
+    **API** |br|
+    :const:`~twitchAPI.twitch.Twitch.get_custom_power_up()` |br|
+    **EventSub** |br|
+    :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_custom_power_ups_redemption_add()` |br|
+    """
     CHANNEL_READ_PREDICTIONS = 'channel:read:predictions'
     """View a channel’s Channel Points Predictions.
     
