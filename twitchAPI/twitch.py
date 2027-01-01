@@ -44,8 +44,8 @@ The API returns a few different types of results.
 TwitchObject
 ============
 
-A lot of API calls return a child of :py:const:`~twitchAPI.object.TwitchObject` in some way (either directly or via generator).
-You can always use the :py:const:`~twitchAPI.object.TwitchObject.to_dict()` method to turn that object to a dictionary.
+A lot of API calls return a child of :py:const:`~twitchAPI.object.base.TwitchObject` in some way (either directly or via generator).
+You can always use the :py:const:`~twitchAPI.object.base.TwitchObject.to_dict()` method to turn that object to a dictionary.
 
 Example:
 
@@ -95,7 +95,7 @@ AsyncGenerator
 AsyncGenerators are used to automatically iterate over all possible results of your API call, this will also automatically handle pagination for you.
 In some cases (for example stream schedules with repeating entries), this may result in a endless stream of entries returned so make sure to add your
 own exit conditions in such cases.
-The generated objects will always be children of :py:const:`~twitchAPI.object.TwitchObject`, see the docs of the API call to see the exact
+The generated objects will always be children of :py:const:`~twitchAPI.object.base.TwitchObject`, see the docs of the API call to see the exact
 object type.
 
 Example:
@@ -114,6 +114,8 @@ Which one you need (or if one at all) depends on what calls you want to use.
 
 Its always good to get at least App authentication even for calls where you don't need it since the rate limits are way
 better for authenticated calls.
+
+.. seealso:: See :const:`~twitchAPI.type.AuthScope` for a list of available auth scopes.
 
 
 App Authentication
@@ -174,7 +176,7 @@ Use both App and user Authentication:
 To get a user auth token, the user has to explicitly click "Authorize" on the twitch website. You can use various online
 services to generate a token or use my build in authenticator.
 
-See :obj:`twitchAPI.oauth` for more info on my build in authenticator.
+.. seealso:: See :obj:`twitchAPI.oauth` for more info on my build in authenticator.
 
 Authentication refresh callback
 ===============================

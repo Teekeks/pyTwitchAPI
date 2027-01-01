@@ -20,7 +20,7 @@ __all__ = ['TwitchObject', 'IterTwitchObject', 'AsyncIterTwitchObject']
 class TwitchObject:
     """
     A lot of API calls return a child of this in some way (either directly or via generator).
-    You can always use the :const:`~twitchAPI.object.TwitchObject.to_dict()` method to turn that object to a dictionary.
+    You can always use the :const:`~twitchAPI.object.base.TwitchObject.to_dict()` method to turn that object to a dictionary.
 
     Example:
 
@@ -127,7 +127,7 @@ class TwitchObject:
 
 
 class IterTwitchObject(TwitchObject):
-    """Special type of :const:`~twitchAPI.object.TwitchObject`.
+    """Special type of :const:`~twitchAPI.object.base.TwitchObject`.
        These usually have some list inside that you may want to directly iterate over in your API usage but that also contain other useful data
        outside of that List.
 

@@ -43,6 +43,7 @@ class AuthScope(Enum):
              
     **API** |br|
     :const:`~twitchAPI.twitch.Twitch.get_bits_leaderboard()` |br|
+    :const:`~twitchAPI.twitch.Twitch.get_custom_power_up()` |br|
     **EventSub** |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_cheer()`
     """
