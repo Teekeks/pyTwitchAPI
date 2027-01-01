@@ -840,6 +840,8 @@ class StreamOnlineData(TwitchObject):
 
 
 class StreamOfflineData(TwitchObject):
+    id: str
+    """The id of the stream."""
     broadcaster_user_id: str
     """The broadcaster’s user id."""
     broadcaster_user_login: str
