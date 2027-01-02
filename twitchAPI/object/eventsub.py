@@ -1374,6 +1374,21 @@ class ChannelChatNotificationData(TwitchObject):
     - announcement
     - bits_badge_tier
     - charity_donation
+    - watch_streak
+    - modiversary
+    - gifted_drops_summary
+    - shared_chat_sub
+    - shared_chat_resub
+    - shared_chat_sub_gift
+    - shared_chat_community_sub_gift
+    - shared_chat_gift_paid_upgrade
+    - shared_chat_prime_paid_upgrade
+    - shared_chat_raid
+    - shared_chat_pay_it_forward
+    - shared_chat_announcement
+    - shared_chat_modiversary
+    - shared_chat_gifted_drops_summary
+    - unknown
     """
     sub: Optional[SubNoticeMetadata]
     """Information about the sub event. None if notice_type is not sub."""
