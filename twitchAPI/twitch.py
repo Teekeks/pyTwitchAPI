@@ -328,7 +328,7 @@ class Twitch:
                 header['Authorization'] = f'Bearer {token}'
         return header
 
-    def _get_used_either_auth(self, required_scope: List[AuthScope]) -> Tuple[bool, AuthType, Union[None, str], List[AuthScope]]:
+    def _get_used_either_auth(self, required_scope: List[Union[AuthScope, List[AuthScope]]]) -> Tuple[bool, AuthType, Union[None, str], List[AuthScope]]:
         if self.has_required_auth(AuthType.USER, required_scope):
             return True, AuthType.USER, self._user_auth_token, self._user_auth_scope
         if self.has_required_auth(AuthType.APP, required_scope):
@@ -339,7 +339,12 @@ class Twitch:
         """Returns the set User auth Scope"""
         return self._user_auth_scope
 
-    def has_required_auth(self, required_type: AuthType, required_scope: List[AuthScope]) -> bool:
+    @staticmethod
+    def _has_required_scope(available: List[AuthScope], required: List[Union[AuthScope, List[AuthScope]]]) -> bool:
+        """Every entry in required has to be available. If an entry is a list, one of its scopes is enough."""
+        return all(any(x in available for x in s) if isinstance(s, list) else s in available for s in required)
+
+    def has_required_auth(self, required_type: AuthType, required_scope: List[Union[AuthScope, List[AuthScope]]]) -> bool:
         if required_type == AuthType.NONE:
             return True
         if required_type == AuthType.EITHER:
@@ -348,17 +353,11 @@ class Twitch:
         if required_type == AuthType.USER:
             if not self._has_user_auth:
                 return False
-            for s in required_scope:
-                if s not in self._user_auth_scope:
-                    return False
-            return True
+            return self._has_required_scope(self._user_auth_scope, required_scope)
         if required_type == AuthType.APP:
             if not self._has_app_auth:
                 return False
-            for s in required_scope:
-                if s not in self._app_auth_scope:
-                    return False
-            return True
+            return self._has_required_scope(self._app_auth_scope, required_scope)
         # default to false
         return False
 
@@ -4289,5 +4288,5 @@ class Twitch:
                                         'bits/custom_power_ups',
                                         param,
                                         AuthType.EITHER,
-                                        [[AuthScope.BITS_READ], [AuthScope.CHANNEL_MANAGE_POWER_UPS]],
+                                        [[AuthScope.BITS_READ, AuthScope.CHANNEL_MANAGE_POWER_UPS]],
                                         List[CustomPowerUp])
