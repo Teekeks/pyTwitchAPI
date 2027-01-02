@@ -19,7 +19,8 @@ __all__ = ['TwitchUser', 'TwitchUserFollow', 'TwitchUserFollowResult', 'DateRang
            'BroadcasterSubscription', 'BroadcasterSubscriptions', 'UserSubscription', 'StreamTag', 'TeamUser', 'ChannelTeam', 'UserExtension',
            'ActiveUserExtension', 'UserActiveExtensions', 'VideoMutedSegments', 'Video', 'ChannelInformation', 'SearchChannelResult',
            'SearchCategoryResult', 'StartCommercialResult', 'Cheermote', 'GetCheermotesResponse', 'HypeTrainContribution', 'HypeTrainEventData',
-           'HypeTrainEvent', 'DropsEntitlement', 'MaxPerStreamSetting', 'MaxPerUserPerStreamSetting', 'GlobalCooldownSetting', 'CustomReward',
+           'HypeTrainEvent', 'HypeTrainStatusContribution', 'SharedHypeTrainParticipant', 'CurrentHypeTrain', 'HypeTrainRecord',
+           'HypeTrainStatus', 'DropsEntitlement', 'MaxPerStreamSetting', 'MaxPerUserPerStreamSetting', 'GlobalCooldownSetting', 'CustomReward',
            'PartialCustomReward', 'CustomRewardRedemption', 'ChannelEditor', 'BlockListEntry', 'PollChoice', 'Poll', 'Predictor', 'PredictionOutcome',
            'Prediction', 'RaidStartResult', 'ChatBadgeVersion', 'ChatBadge', 'Emote', 'ChannelEmote', 'UserEmote', 'GetChannelEmotesResponse',
            'GetEmotesResponse', 'EventSubSubscription', 'GetEventSubSubscriptionResult', 'StreamCategory', 'ChannelStreamScheduleSegment',
@@ -493,6 +494,85 @@ class HypeTrainEvent(TwitchObject):
     event_timestamp: datetime
     version: str
     event_data: HypeTrainEventData
+
+
+class HypeTrainStatusContribution(TwitchObject):
+    user_id: str
+    """The ID of the user that made the contribution."""
+    user_login: str
+    """The user's login name."""
+    user_name: str
+    """The user's display name."""
+    type: str
+    """The contribution method used. Possible values are:
+
+    - bits
+    - subscription
+    - other"""
+    total: int
+    """The total number of points contributed for the type."""
+
+
+class SharedHypeTrainParticipant(TwitchObject):
+    broadcaster_user_id: str
+    """The ID of the participating broadcaster."""
+    broadcaster_user_login: str
+    """The login of the participating broadcaster."""
+    broadcaster_user_name: str
+    """The display name of the participating broadcaster."""
+
+
+class CurrentHypeTrain(TwitchObject):
+    id: str
+    """The Hype Train ID."""
+    broadcaster_user_id: str
+    """The broadcaster ID."""
+    broadcaster_user_login: str
+    """The broadcaster login."""
+    broadcaster_user_name: str
+    """The broadcaster display name."""
+    level: int
+    """The current level of the Hype Train."""
+    total: int
+    """Total points contributed to the Hype Train."""
+    progress: int
+    """The number of points contributed to the Hype Train at the current level."""
+    goal: int
+    """The number of points required to reach the next level."""
+    top_contributions: List[HypeTrainStatusContribution]
+    """The contributors with the most points contributed."""
+    shared_train_participants: Optional[List[SharedHypeTrainParticipant]]
+    """The broadcasters participating in the shared Hype Train. None if the Hype Train is not shared."""
+    started_at: datetime
+    """The time when the Hype Train started."""
+    expires_at: datetime
+    """The time when the Hype Train expires. The expiration is extended when the Hype Train reaches a new level."""
+    type: str
+    """The type of the Hype Train. Possible values are:
+
+    - treasure
+    - golden_kappa
+    - regular"""
+    is_shared_train: bool
+    """Indicates if the Hype Train is shared."""
+
+
+class HypeTrainRecord(TwitchObject):
+    level: int
+    """The level of the record Hype Train."""
+    total: int
+    """Total points contributed to the record Hype Train."""
+    achieved_at: datetime
+    """The time when the record was achieved."""
+
+
+class HypeTrainStatus(TwitchObject):
+    current: Optional[CurrentHypeTrain]
+    """The current Hype Train. None if no Hype Train is active."""
+    all_time_high: Optional[HypeTrainRecord]
+    """The channel's Hype Train record. None if a Hype Train has not occurred."""
+    shared_all_time_high: Optional[HypeTrainRecord]
+    """The channel's shared Hype Train record. None if the channel hasn't taken part in a shared Hype Train."""
 
 
 class DropsEntitlement(TwitchObject):
