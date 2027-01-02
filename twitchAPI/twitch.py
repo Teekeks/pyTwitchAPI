@@ -216,7 +216,7 @@ from twitchAPI.object.api import (
     BroadcasterSubscriptions, UserSubscription, ChannelTeam, UserExtension, UserActiveExtensions, Video, ChannelInformation, SearchChannelResult,
     SearchCategoryResult, StartCommercialResult, GetCheermotesResponse, HypeTrainEvent, DropsEntitlement, CustomReward,
     CustomRewardRedemption, ChannelEditor, BlockListEntry, Poll, Prediction, RaidStartResult, ChatBadge, GetChannelEmotesResponse,
-    GetEmotesResponse, GetEventSubSubscriptionResult, ChannelStreamSchedule, ChannelVIP, UserChatColor, GetChattersResponse, ShieldModeStatus,
+    GetEmotesResponse, SuspiciousUserStatus, GetEventSubSubscriptionResult, ChannelStreamSchedule, ChannelVIP, UserChatColor, GetChattersResponse, ShieldModeStatus,
     CharityCampaign, CharityCampaignDonation, AutoModSettings, ChannelFollowersResult, FollowedChannelsResult, ContentClassificationLabel,
     AdSchedule, AdSnoozeResponse, SendMessageResponse, ChannelModerator, UserEmotesResponse, WarnResponse, SharedChatSession, ClipDownload,
     CustomPowerUp)
@@ -4224,6 +4224,72 @@ class Twitch:
             'broadcaster_id': broadcaster_id
         }
         return await self._build_result('GET', 'shared_chat/session', param, AuthType.EITHER, [], SharedChatSession)
+
+    async def add_suspicious_user_status(self,
+                                         broadcaster_id: str,
+                                         moderator_id: str,
+                                         user_id: str,
+                                         status: str) -> SuspiciousUserStatus:
+        """Adds a suspicious user status to a chatter on the broadcaster's channel.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.MODERATOR_MANAGE_SUSPICIOUS_USERS`\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
+
+        :param broadcaster_id: The ID of the broadcaster in whose channel the status is changed.
+        :param moderator_id: The ID of the moderator who changes the status.
+            If you use user authentication, this ID must match the user ID in the user access token.
+        :param user_id: The ID of the user being given the suspicious status.
+        :param status: The suspicious status to apply, either :code:`ACTIVE_MONITORING` or :code:`RESTRICTED`
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user or app authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.ForbiddenError: if moderator_id is not a moderator of broadcaster_id
+        :raises ValueError: if status is not one of the allowed values
+        """
+        if status not in ('ACTIVE_MONITORING', 'RESTRICTED'):
+            raise ValueError('status has to be either ACTIVE_MONITORING or RESTRICTED')
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'moderator_id': moderator_id
+        }
+        body = {
+            'user_id': user_id,
+            'status': status
+        }
+        error = {403: ForbiddenError('moderator_id is not a moderator of broadcaster_id')}
+        return await self._build_result('POST', 'moderation/suspicious_users', param, AuthType.EITHER,
+                                        [AuthScope.MODERATOR_MANAGE_SUSPICIOUS_USERS], SuspiciousUserStatus,
+                                        body_data=body, error_handler=error)
+
+    async def remove_suspicious_user_status(self,
+                                            broadcaster_id: str,
+                                            moderator_id: str,
+                                            user_id: str) -> SuspiciousUserStatus:
+        """Removes the suspicious user status from a chatter on the broadcaster's channel.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.MODERATOR_MANAGE_SUSPICIOUS_USERS`\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/moderation#remove-suspicious-status-from-chat-user
+
+        :param broadcaster_id: The ID of the broadcaster in whose channel the status is changed.
+        :param moderator_id: The ID of the moderator who changes the status.
+            If you use user authentication, this ID must match the user ID in the user access token.
+        :param user_id: The ID of the user having the suspicious status removed.
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user or app authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.ForbiddenError: if moderator_id is not a moderator of broadcaster_id
+        """
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'moderator_id': moderator_id,
+            'user_id': user_id
+        }
+        error = {403: ForbiddenError('moderator_id is not a moderator of broadcaster_id')}
+        return await self._build_result('DELETE', 'moderation/suspicious_users', param, AuthType.EITHER,
+                                        [AuthScope.MODERATOR_MANAGE_SUSPICIOUS_USERS], SuspiciousUserStatus,
+                                        error_handler=error)
 
     async def get_clips_download(self,
                                  editor_id: str,
