@@ -26,6 +26,7 @@ __all__ = ['ChannelPollBeginEvent', 'ChannelUpdateEvent', 'ChannelFollowEvent', 
            'ChannelWarningSendEvent', 'AutomodMessageHoldEvent', 'AutomodMessageUpdateEvent', 'AutomodSettingsUpdateEvent',
            'AutomodTermsUpdateEvent', 'ChannelChatUserMessageHoldEvent', 'ChannelChatUserMessageUpdateEvent', 'ChannelSharedChatBeginEvent',
            'ChannelSharedChatUpdateEvent', 'ChannelSharedChatEndEvent', 'ChannelBitsUseEvent',
+           'ChannelCustomPowerUpRedemptionAddEvent',
            'Subscription', 'MessageMetadata', 'ChannelPollBeginData', 'PollChoice', 'BitsVoting', 'ChannelPointsVoting', 'ChannelUpdateData', 'ChannelFollowData',
            'ChannelSubscribeData', 'ChannelSubscriptionEndData', 'ChannelSubscriptionGiftData', 'ChannelSubscriptionMessageData',
            'SubscriptionMessage', 'Emote', 'ChannelCheerData', 'ChannelRaidData', 'ChannelBanData', 'ChannelUnbanData', 'ChannelModeratorAddData',
@@ -52,7 +53,7 @@ __all__ = ['ChannelPollBeginEvent', 'ChannelUpdateEvent', 'ChannelFollowEvent', 
            'ModerateMetadataFollowers', 'ChannelModerateData', 'ChannelWarningAcknowledgeData', 'ChannelWarningSendData', 'AutomodMessageHoldData',
            'AutomodMessageUpdateData', 'AutomodSettingsUpdateData', 'AutomodTermsUpdateData', 'ChannelChatUserMessageHoldData', 'ChannelChatUserMessageUpdateData',
            'SharedChatParticipant', 'ChannelSharedChatBeginData', 'ChannelSharedChatUpdateData', 'ChannelSharedChatEndData', 'PowerUpEmote', 'PowerUp',
-           'ChannelBitsUseData']
+           'ChannelBitsUseData', 'RedeemedCustomPowerUp', 'ChannelCustomPowerUpRedemptionAddData']
 
 
 # Event Data
@@ -502,6 +503,42 @@ class ChannelPointsCustomRewardRedemptionData(TwitchObject):
     """Basic information about the reward that was redeemed, at the time it was redeemed"""
     redeemed_at: datetime
     """Timestamp of when the reward was redeemed"""
+
+
+class RedeemedCustomPowerUp(TwitchObject):
+    id: str
+    """The unique ID for this Custom Power-up."""
+    title: str
+    """The user-viewable name of this Custom Power-up."""
+    bits: int
+    """The amount of Bits required for the Custom Power-up. No Bits are consumed when broadcasters redeem their own Power-up."""
+    prompt: str
+    """The creator-provided description for this Power-up."""
+
+
+class ChannelCustomPowerUpRedemptionAddData(TwitchObject):
+    id: str
+    """The redemption identifier."""
+    broadcaster_user_id: str
+    """The requested broadcaster ID."""
+    broadcaster_user_login: str
+    """The requested broadcaster login."""
+    broadcaster_user_name: str
+    """The requested broadcaster display name."""
+    user_id: str
+    """User ID of the user that redeemed the Custom Power-up."""
+    user_login: str
+    """Login of the user that redeemed the Custom Power-up."""
+    user_name: str
+    """Display name of the user that redeemed the Custom Power-up."""
+    user_input: str
+    """The user input provided. Empty if not provided."""
+    status: str
+    """The redemption status. Custom Power-ups skip the redemption request queue, so this is :code:`fulfilled`."""
+    custom_power_up: RedeemedCustomPowerUp
+    """Basic information about the Custom Power-up that was redeemed, at the time it was redeemed."""
+    redeemed_at: datetime
+    """Timestamp of when the Custom Power-up was redeemed."""
 
 
 class ChannelPollProgressData(TwitchObject):
@@ -2545,6 +2582,12 @@ class ChannelPointsCustomRewardRedemptionUpdateEvent(TwitchObject):
     subscription: Subscription
     metadata: MessageMetadata
     event: ChannelPointsCustomRewardRedemptionData
+
+
+class ChannelCustomPowerUpRedemptionAddEvent(TwitchObject):
+    subscription: Subscription
+    metadata: MessageMetadata
+    event: ChannelCustomPowerUpRedemptionAddData
 
 
 class ChannelPollProgressEvent(TwitchObject):
