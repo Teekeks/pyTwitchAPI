@@ -27,7 +27,7 @@ __all__ = ['TwitchUser', 'TwitchUserFollow', 'TwitchUserFollowResult', 'DateRang
            'CharityAmount', 'CharityCampaign', 'CharityCampaignDonation', 'AutoModSettings', 'ChannelFollower', 'ChannelFollowersResult',
            'FollowedChannel', 'FollowedChannelsResult', 'ContentClassificationLabel', 'AdSchedule', 'AdSnoozeResponse', 'SendMessageResponse',
            'ChannelModerator', 'UserEmotesResponse', 'WarnResponse', 'SharedChatParticipant', 'SharedChatSession', 'ClipDownload',
-           'ImageUrls', 'CustomPowerUp', 'SendMessageDropReason']
+           'ImageUrls', 'CustomPowerUp', 'SuspiciousUserStatus', 'SendMessageDropReason']
 
 
 class TwitchUser(TwitchObject):
@@ -869,6 +869,31 @@ class WarnResponse(TwitchObject):
     """The ID of the user who applied the warning."""
     reason: str
     """The reason provided for warning."""
+
+
+class SuspiciousUserStatus(TwitchObject):
+    user_id: str
+    """The ID of the user whose suspicious status was changed."""
+    broadcaster_id: str
+    """The ID of the broadcaster in whose channel the status was changed."""
+    moderator_id: str
+    """The ID of the moderator who applied the last status."""
+    updated_at: datetime
+    """The timestamp of the last time this user's status was updated."""
+    status: str
+    """The type of suspicious status. Possible values are:
+
+    - ACTIVE_MONITORING
+    - RESTRICTED
+    - NO_TREATMENT"""
+    types: List[str]
+    """The type(s) of suspicious user this is. Possible values are:
+
+    - MANUALLY_ADDED
+    - DETECTED_BAN_EVADER
+    - DETECTED_SUS_CHATTER
+    - BANNED_IN_SHARED_CHANNEL
+    - UNKNOWN_TYPE"""
 
 
 class SharedChatParticipant(TwitchObject):

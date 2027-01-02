@@ -621,6 +621,13 @@ class AuthScope(Enum):
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_suspicious_user_message()` |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_suspicious_user_update()` |br|
     """
+    MODERATOR_MANAGE_SUSPICIOUS_USERS = 'moderator:manage:suspicious_users'
+    """Manage the suspicious user status of chatters in channels where you have the moderator role.
+    
+    **API** |br|
+    :const:`~twitchAPI.twitch.Twitch.add_suspicious_user_status()` |br|
+    :const:`~twitchAPI.twitch.Twitch.remove_suspicious_user_status()` |br|
+    """
     CHANNEL_MANAGE_CLIPS = 'channel:manage:clips'
     """Manage Clips for a channel.
     
