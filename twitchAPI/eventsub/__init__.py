@@ -115,6 +115,10 @@ The Callback Payload is the type of the parameter passed to the callback functio
      - Function: :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_points_custom_reward_redemption_update()` |br|
        Payload: :const:`~twitchAPI.object.eventsub.ChannelPointsCustomRewardRedemptionUpdateEvent`
      - A redemption of a channel points custom reward has been updated for the specified channel.
+   * - **Channel Custom Power-ups Redemption Add**
+     - Function: :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_custom_power_ups_redemption_add()` |br|
+       Payload: :const:`~twitchAPI.object.eventsub.ChannelCustomPowerUpRedemptionAddEvent`
+     - A viewer has redeemed a Custom Power-up on the specified channel.
    * - **Channel Poll Begin**
      - Function: :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_poll_begin()` |br|
        Payload: :const:`~twitchAPI.object.eventsub.ChannelPollBeginEvent`

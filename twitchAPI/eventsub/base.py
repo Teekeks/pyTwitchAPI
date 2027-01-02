@@ -30,7 +30,7 @@ from twitchAPI.object.eventsub import (ChannelPollBeginEvent, ChannelUpdateEvent
                                        ChannelWarningAcknowledgeEvent, ChannelWarningSendEvent, AutomodMessageHoldEvent, AutomodMessageUpdateEvent,
                                        AutomodSettingsUpdateEvent, AutomodTermsUpdateEvent, ChannelChatUserMessageHoldEvent, ChannelChatUserMessageUpdateEvent,
                                        ChannelSharedChatBeginEvent, ChannelSharedChatUpdateEvent, ChannelSharedChatEndEvent, ChannelBitsUseEvent,
-                                       ChannelPointsAutomaticRewardRedemptionAdd2Event)
+                                       ChannelPointsAutomaticRewardRedemptionAdd2Event, ChannelCustomPowerUpRedemptionAddEvent)
 from twitchAPI.helper import remove_none_values
 from twitchAPI.type import TwitchAPIException, AuthType
 import asyncio
@@ -609,6 +609,37 @@ class EventSubBase(ABC):
                                          'reward_id': reward_id}),
                                      callback,
                                      ChannelPointsCustomRewardRedemptionUpdateEvent)
+
+    async def listen_channel_custom_power_ups_redemption_add(self,
+                                                             broadcaster_user_id: str,
+                                                             callback: Callable[[ChannelCustomPowerUpRedemptionAddEvent], Awaitable[None]],
+                                                             reward_id: Optional[str] = None) -> str:
+        """A viewer has redeemed a Custom Power-up on the specified channel.
+
+        User Authentication with :const:`~twitchAPI.type.AuthScope.BITS_READ` or
+        :const:`~twitchAPI.type.AuthScope.CHANNEL_MANAGE_POWER_UPS` is required.
+
+        For more information see here:
+        https://dev.twitch.tv/docs/eventsub/reference/channel#channel-custom-power-up-redemption-add
+
+        :param broadcaster_user_id: the id of the user you want to listen to
+        :param reward_id: the id of the Custom Power-up you want to get redemptions from. |default| :code:`None`
+        :param callback: function for callback
+        :raises ~twitchAPI.type.EventSubSubscriptionConflict: if a conflict was found with this subscription
+            (e.g. already subscribed to this exact topic)
+        :raises ~twitchAPI.type.EventSubSubscriptionTimeout: if :const:`~twitchAPI.eventsub.webhook.EventSubWebhook.wait_for_subscription_confirm`
+            is true and the subscription was not fully confirmed in time
+        :raises ~twitchAPI.type.EventSubSubscriptionError: if the subscription failed (see error message for details)
+        :raises ~twitchAPI.type.TwitchBackendException: if the subscription failed due to a twitch backend error
+        :returns: The id of the topic subscription
+        """
+        return await self._subscribe('channel.custom_power_up_redemption.add',
+                                     '1',
+                                     remove_none_values({
+                                         'broadcaster_user_id': broadcaster_user_id,
+                                         'reward_id': reward_id}),
+                                     callback,
+                                     ChannelCustomPowerUpRedemptionAddEvent)
 
     async def listen_channel_poll_begin(self, broadcaster_user_id: str, callback: Callable[[ChannelPollBeginEvent], Awaitable[None]]) -> str:
         """A poll started on a specified channel.

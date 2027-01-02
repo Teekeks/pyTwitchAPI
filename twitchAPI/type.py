@@ -45,7 +45,8 @@ class AuthScope(Enum):
     :const:`~twitchAPI.twitch.Twitch.get_bits_leaderboard()` |br|
     :const:`~twitchAPI.twitch.Twitch.get_custom_power_up()` |br|
     **EventSub** |br|
-    :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_cheer()`
+    :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_cheer()` |br|
+    :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_custom_power_ups_redemption_add()` |br|
     """
     CHANNEL_READ_SUBSCRIPTIONS = 'channel:read:subscriptions'
     """View a list of all subscribers to a channel and check if a user is subscribed to a channel.
