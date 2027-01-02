@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Optional, List, Dict
 
 from twitchAPI.object.base import TwitchObject, IterTwitchObject, AsyncIterTwitchObject
+from twitchAPI.object.eventsub import Message
 from twitchAPI.type import StatusCode, VideoType, HypeTrainContributionMethod, DropsEntitlementFulfillmentStatus, CustomRewardRedemptionStatus, \
     PollStatus, PredictionStatus
 
@@ -25,7 +26,7 @@ __all__ = ['TwitchUser', 'TwitchUserFollow', 'TwitchUserFollowResult', 'DateRang
            'GetEmotesResponse', 'EventSubSubscription', 'GetEventSubSubscriptionResult', 'StreamCategory', 'ChannelStreamScheduleSegment',
            'StreamVacation', 'ChannelStreamSchedule', 'ChannelVIP', 'UserChatColor', 'Chatter', 'GetChattersResponse', 'ShieldModeStatus',
            'CharityAmount', 'CharityCampaign', 'CharityCampaignDonation', 'AutoModSettings', 'ChannelFollower', 'ChannelFollowersResult',
-           'FollowedChannel', 'FollowedChannelsResult', 'ContentClassificationLabel', 'AdSchedule', 'AdSnoozeResponse', 'SendMessageResponse',
+           'FollowedChannel', 'FollowedChannelsResult', 'ContentClassificationLabel', 'AdSchedule', 'AdSnoozeResponse', 'SendMessageResponse', 'PinnedChatMessage',
            'ChannelModerator', 'UserEmotesResponse', 'WarnResponse', 'SharedChatParticipant', 'SharedChatSession', 'ClipDownload',
            'ImageUrls', 'CustomPowerUp', 'SendMessageDropReason']
 
@@ -858,6 +859,33 @@ class UserEmotesResponse(AsyncIterTwitchObject):
     """A templated URL. Uses the values from the id, format, scale, and theme_mode fields to replace the like-named placeholder strings in the 
     templated URL to create a CDN (content delivery network) URL that you use to fetch the emote."""
     data: List[UserEmote]
+
+
+class PinnedChatMessage(TwitchObject):
+    message_id: str
+    """The ID of the pinned chat message."""
+    broadcaster_id: str
+    """The ID of the broadcaster."""
+    sender_user_id: str
+    """The ID of the user who sent the pinned message."""
+    sender_user_login: str
+    """The login of the user who sent the pinned message."""
+    sender_user_name: str
+    """The display name of the user who sent the pinned message."""
+    pinned_by_user_id: str
+    """The ID of the user who pinned the message."""
+    pinned_by_user_login: str
+    """The login of the user who pinned the message."""
+    pinned_by_user_name: str
+    """The display name of the user who pinned the message."""
+    message: Optional[Message]
+    """The content of the pinned message. None if the content isn't available."""
+    starts_at: datetime
+    """The timestamp of when the message was pinned."""
+    ends_at: Optional[datetime]
+    """The timestamp of when the pin expires. None if the message is pinned until the stream ends."""
+    updated_at: datetime
+    """The timestamp of the last update."""
 
 
 class WarnResponse(TwitchObject):

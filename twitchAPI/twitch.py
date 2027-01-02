@@ -218,7 +218,7 @@ from twitchAPI.object.api import (
     CustomRewardRedemption, ChannelEditor, BlockListEntry, Poll, Prediction, RaidStartResult, ChatBadge, GetChannelEmotesResponse,
     GetEmotesResponse, GetEventSubSubscriptionResult, ChannelStreamSchedule, ChannelVIP, UserChatColor, GetChattersResponse, ShieldModeStatus,
     CharityCampaign, CharityCampaignDonation, AutoModSettings, ChannelFollowersResult, FollowedChannelsResult, ContentClassificationLabel,
-    AdSchedule, AdSnoozeResponse, SendMessageResponse, ChannelModerator, UserEmotesResponse, WarnResponse, SharedChatSession, ClipDownload,
+    AdSchedule, AdSnoozeResponse, SendMessageResponse, PinnedChatMessage, ChannelModerator, UserEmotesResponse, WarnResponse, SharedChatSession, ClipDownload,
     CustomPowerUp)
 from twitchAPI.type import (
     AnalyticsReportType, AuthScope, TimePeriod, SortMethod, VideoType, AuthType, CustomRewardRedemptionStatus, SortOrder,
@@ -3779,6 +3779,107 @@ class Twitch:
         }
         error = {403: ForbiddenError('moderator_id is not a moderator of broadcaster_id')}
         await self._build_result('DELETE', 'moderation/chat', param, AuthType.USER, [AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES], None,
+                                 error_handler=error)
+
+    async def get_pinned_chat_message(self,
+                                      broadcaster_id: str,
+                                      moderator_id: str) -> List[PinnedChatMessage]:
+        """Gets the currently pinned message of the broadcaster's chat room.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.MODERATOR_READ_CHAT_MESSAGES` or
+        :const:`~twitchAPI.type.AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES`\n
+        If App Authentication is used, then additionally requires :const:`~twitchAPI.type.AuthScope.USER_BOT` scope from the moderator
+        and :const:`~twitchAPI.type.AuthScope.CHANNEL_BOT` scope from the broadcaster.\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
+
+        :param broadcaster_id: The ID of the broadcaster that owns the chat room.
+        :param moderator_id: The ID of the broadcaster or of a user that has permission to moderate the broadcaster's chat room.
+            If you use user authentication, this ID must match the user ID in the user access token.
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user or app authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.ForbiddenError: if moderator_id does not have permission to view pinned messages in this channel
+        :returns: The pinned messages, empty if no message is pinned.
+        """
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'moderator_id': moderator_id
+        }
+        error = {403: ForbiddenError('moderator_id does not have permission to view pinned messages in this channel')}
+        return await self._build_result('GET', 'chat/pins', param, AuthType.EITHER,
+                                        [[AuthScope.MODERATOR_READ_CHAT_MESSAGES, AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES]],
+                                        List[PinnedChatMessage],
+                                        error_handler=error)
+
+    async def update_pinned_chat_message(self,
+                                         broadcaster_id: str,
+                                         moderator_id: str,
+                                         message_id: str,
+                                         duration_seconds: Optional[int] = None):
+        """Updates how long an already pinned chat message stays pinned.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES`\n
+        If App Authentication is used, then additionally requires :const:`~twitchAPI.type.AuthScope.USER_BOT` scope from the moderator
+        and :const:`~twitchAPI.type.AuthScope.CHANNEL_BOT` scope from the broadcaster.\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/chat#update-pinned-chat-message
+
+        :param broadcaster_id: The ID of the broadcaster that owns the chat room.
+        :param moderator_id: The ID of the broadcaster or of a user that has permission to moderate the broadcaster's chat room.
+            If you use user authentication, this ID must match the user ID in the user access token.
+        :param message_id: The ID of the pinned message to update.
+        :param duration_seconds: The number of seconds the message should remain pinned, starting from now.
+            If None, the message stays pinned until the stream ends.\n
+            Minimum 30, Maximum 1800 |default| :code:`None`
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user or app authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.ForbiddenError: if moderator_id does not have permission to update pinned messages in this channel
+        :raises ~twitchAPI.type.TwitchResourceNotFound: if the pinned message was not found
+        :raises ValueError: if duration_seconds is set and not in range 30 to 1800
+        """
+        if duration_seconds is not None and (duration_seconds < 30 or duration_seconds > 1800):
+            raise ValueError('duration_seconds has to be between 30 and 1800')
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'moderator_id': moderator_id,
+            'message_id': message_id,
+            'duration_seconds': duration_seconds
+        }
+        error = {403: ForbiddenError('moderator_id does not have permission to update pinned messages in this channel')}
+        await self._build_result('PATCH', 'chat/pins', param, AuthType.EITHER, [AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES], None,
+                                 error_handler=error)
+
+    async def unpin_chat_message(self,
+                                 broadcaster_id: str,
+                                 moderator_id: str,
+                                 message_id: str):
+        """Unpins a pinned chat message from the broadcaster's chat room.
+
+        Requires User or App Authentication with :const:`~twitchAPI.type.AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES`\n
+        If App Authentication is used, then additionally requires :const:`~twitchAPI.type.AuthScope.USER_BOT` scope from the moderator
+        and :const:`~twitchAPI.type.AuthScope.CHANNEL_BOT` scope from the broadcaster.\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/chat#unpin-chat-message
+
+        :param broadcaster_id: The ID of the broadcaster that owns the chat room.
+        :param moderator_id: The ID of the broadcaster or of a user that has permission to moderate the broadcaster's chat room.
+            If you use user authentication, this ID must match the user ID in the user access token.
+        :param message_id: The ID of the message to unpin.
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user or app authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.ForbiddenError: if moderator_id does not have permission to unpin messages in this channel
+        :raises ~twitchAPI.type.TwitchResourceNotFound: if the pinned message was not found
+        """
+        param = {
+            'broadcaster_id': broadcaster_id,
+            'moderator_id': moderator_id,
+            'message_id': message_id
+        }
+        error = {403: ForbiddenError('moderator_id does not have permission to unpin messages in this channel')}
+        await self._build_result('DELETE', 'chat/pins', param, AuthType.EITHER, [AuthScope.MODERATOR_MANAGE_CHAT_MESSAGES], None,
                                  error_handler=error)
 
     async def send_chat_announcement(self,

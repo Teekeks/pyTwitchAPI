@@ -377,12 +377,17 @@ class AuthScope(Enum):
     
     **API** |br|
     :const:`~twitchAPI.twitch.Twitch.delete_chat_message()` |br|
+    :const:`~twitchAPI.twitch.Twitch.get_pinned_chat_message()` |br|
+    :const:`~twitchAPI.twitch.Twitch.update_pinned_chat_message()` |br|
+    :const:`~twitchAPI.twitch.Twitch.unpin_chat_message()` |br|
     **EventSub** |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_moderate()` |br|
     """
     MODERATOR_READ_CHAT_MESSAGES = 'moderator:read:chat_messages'
     """Read deleted chat messages in channels where you have the moderator role.
     
+    **API** |br|
+    :const:`~twitchAPI.twitch.Twitch.get_pinned_chat_message()` |br|
     **EventSub** |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_channel_moderate()` |br|
     """
