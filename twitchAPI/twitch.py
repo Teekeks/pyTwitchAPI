@@ -214,7 +214,7 @@ from twitchAPI.object.api import (
     TwitchUser, ExtensionAnalytic, GameAnalytics, CreatorGoal, BitsLeaderboard, ExtensionTransaction, ChatSettings, CreatedClip, Clip,
     Game, AutoModStatus, BannedUser, BanUserResponse, BlockedTerm, Moderator, CreateStreamMarkerResponse, Stream, GetStreamMarkerResponse,
     BroadcasterSubscriptions, UserSubscription, ChannelTeam, UserExtension, UserActiveExtensions, Video, ChannelInformation, SearchChannelResult,
-    SearchCategoryResult, StartCommercialResult, GetCheermotesResponse, HypeTrainEvent, DropsEntitlement, CustomReward,
+    SearchCategoryResult, StartCommercialResult, GetCheermotesResponse, HypeTrainEvent, HypeTrainStatus, DropsEntitlement, CustomReward,
     CustomRewardRedemption, ChannelEditor, BlockListEntry, Poll, Prediction, RaidStartResult, ChatBadge, GetChannelEmotesResponse,
     GetEmotesResponse, GetEventSubSubscriptionResult, ChannelStreamSchedule, ChannelVIP, UserChatColor, GetChattersResponse, ShieldModeStatus,
     CharityCampaign, CharityCampaignDonation, AutoModSettings, ChannelFollowersResult, FollowedChannelsResult, ContentClassificationLabel,
@@ -2286,6 +2286,22 @@ class Twitch:
                  'cursor': cursor}
         async for y in self._build_generator('GET', 'hypetrain/events', param, AuthType.EITHER, [AuthScope.CHANNEL_READ_HYPE_TRAIN], HypeTrainEvent):
             yield y
+
+    async def get_hype_train_status(self, broadcaster_id: str) -> Optional[HypeTrainStatus]:
+        """Gets the status of a Hype Train for the specified broadcaster, including the channel's Hype Train records.
+
+        Requires User Authentication with :const:`~twitchAPI.type.AuthScope.CHANNEL_READ_HYPE_TRAIN`\n
+        For detailed documentation, see here: https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
+
+        :param broadcaster_id: The ID of the broadcaster. This ID must match the user ID in the user access token.
+        :raises ~twitchAPI.type.TwitchAPIException: if the request was malformed
+        :raises ~twitchAPI.type.UnauthorizedException: if user authentication is not set or invalid
+        :raises ~twitchAPI.type.TwitchAuthorizationException: if the used authentication token became invalid and a re authentication failed
+        :raises ~twitchAPI.type.TwitchBackendException: if the Twitch API itself runs into problems
+        :raises ~twitchAPI.type.MissingScopeException: if the user authentication is missing the required scope
+        """
+        return await self._build_result('GET', 'hypetrain/status', {'broadcaster_id': broadcaster_id}, AuthType.USER,
+                                        [AuthScope.CHANNEL_READ_HYPE_TRAIN], HypeTrainStatus)
 
     async def get_drops_entitlements(self,
                                      entitlement_id: Optional[str] = None,

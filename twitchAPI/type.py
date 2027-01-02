@@ -75,6 +75,7 @@ class AuthScope(Enum):
     
     **API** |br|
     :const:`~twitchAPI.twitch.Twitch.get_hype_train_events()` |br|
+    :const:`~twitchAPI.twitch.Twitch.get_hype_train_status()` |br|
     **EventSub** |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_hype_train_begin()` |br|
     :const:`~twitchAPI.eventsub.base.EventSubBase.listen_hype_train_progress()` |br|
